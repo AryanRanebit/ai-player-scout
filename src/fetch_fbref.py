@@ -70,8 +70,11 @@ def extract_table(html: str, table: str) -> pd.DataFrame:
         if not cells:
             continue
         rec = {c.get("data-stat"): c.get_text(strip=True) for c in cells}
-        link = tr.select_one('th[data-stat="player"] a')
-        rec["__href"] = link.get("href", "") if link else ""
+        # FBref's player cell carries the player id and the profile link.
+        cell = tr.select_one('[data-stat="player"]')
+        rec["__pid"] = (cell.get("data-append-csv") or "") if cell else ""
+        link = cell.select_one("a") if cell else None
+        rec["__href"] = (link.get("href", "") if link else "")
         rows.append(rec)
     return pd.DataFrame(rows)
 
