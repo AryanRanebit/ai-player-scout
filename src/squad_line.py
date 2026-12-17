@@ -5,6 +5,10 @@ dump), so the club column in the dataset is a historical fact, not current squad
 membership. Summing value by club straight from the dump includes players who
 have since been sold.
 
+A player database's "current club" field is not a substitute either: it lags real
+transfers. Take the squad from the league's official squad page and the club's own
+page and check that the two agree.
+
 This script takes a squad list you read from a current source today and reports:
 
   - the players in the dataset who are in that list (with value and prediction),

@@ -14,27 +14,44 @@ Everything below is from a real run on real data. No numbers are placeholders.
 
 ## What it says about Chelsea
 
-Chelsea's attack is priced at fair value by the model: Joao Pedro EUR 80m against
-EUR 79.3m predicted. The premium sits in midfield - Moises Caicedo EUR 100m
-against EUR 61.4m, Cole Palmer EUR 100m against EUR 71.6m, Pedro Neto EUR 60m
-against EUR 45.4m, Enzo Fernandez EUR 90m against EUR 81.3m. Those five are the
-players who were at Chelsea in 2025-26 and are still there now: **EUR 430m of
-market value against EUR 339m the model would pay for that output.**
+The squad below is the current one, verified on 17 December 2026 against two
+authoritative sources that agree name for name: the Premier League's official
+Chelsea 2026/27 squad page and Chelsea's own men's profiles page. It is not taken
+from the value dump's club column and not from any player database's "current
+club" field - both lag, and both still had Enzo Fernandez at Chelsea.
 
-That number moved. An earlier version of this line summed eight players and came
-out at EUR 526m against EUR 432m, which was wrong: three of those eight have left
-the club since the market values were taken - Liam Delap (Nottingham Forest),
-Alejandro Garnacho (Aston Villa) and Andrey Santos (Manchester United). This is
-why squad membership here is read from a current squad list and never derived
-from the value dump's club column.
+Of the players who were at Chelsea in 2025-26, four are still there with 900+
+minutes. At their 6 July 2026 values:
 
-**Squad source:** FBref's Chelsea 2026-27 squad page, read 17 December 2026, with
-each player's current club confirmed on his own FBref page. Market values in that
-sum are still the 6 July 2026 values (see the limits below).
+| Player | Market value | Model value |
+| --- | --- | --- |
+| Moises Caicedo | EUR 100m | EUR 61.4m |
+| Cole Palmer | EUR 100m | EUR 71.6m |
+| Pedro Neto | EUR 60m | EUR 45.4m |
+| Joao Pedro | EUR 80m | EUR 79.3m |
+| **Total** | **EUR 340m** | **EUR 257.8m** |
 
-Widened to every current squad member the dataset covers - ten players with 900+
+So the attacking core that stayed is priced about 32% above what the model says
+that output is worth, and the gap is almost all Caicedo and Palmer. Joao Pedro is
+priced exactly at model value, which is what "fairly valued" looks like.
+
+**Five players from the 2025-26 squad have left since the values were taken**, and
+each one is why this line keeps shrinking:
+
+| Player | Now at | Confirmed on |
+| --- | --- | --- |
+| Liam Delap | Nottingham Forest | Forest's 2026-27 squad page |
+| Enzo Fernandez | Manchester City | Manchester City's official Premier League squad list |
+| Alejandro Garnacho | Aston Villa | his own player page |
+| Andrey Santos | Manchester United | his own player page |
+| Tyrique George | Everton | his own player page |
+
+(Tyrique George played 145 minutes, so he was never inside the 900+ line, but he
+was in the dataset as a Chelsea player.)
+
+Widened to every current squad member the dataset covers - nine players with 900+
 minutes last season, including five signed in the window - the totals are EUR
-599m actual against EUR 496m predicted. Treat that as context, not a valuation:
+509m actual against EUR 415m predicted. Treat that as context, not a valuation:
 the arrivals carry their pre-transfer values from their old clubs.
 
 So the model's answer is not "buy a midfielder". The value it finds is in
@@ -195,9 +212,13 @@ mark.
   dropped from the value model.
 - **Market values are as of 6 July 2026.** The Transfermarkt dump was last
   updated then, so nothing from the summer 2026 window is in it: a player's value
-  and his club are both pre-window. Squad-level sums must be built from a current
-  squad list, not from the dump's club column, or they will include players who
-  have since left.
+  and his club are both pre-window. Any squad-level sum built from the dump will
+  include players who have since been sold.
+- **Club membership must come from a current squad list.** A player database's
+  "current club" field is not a squad list: it lags transfers, and during this
+  build it still showed Enzo Fernandez at Chelsea weeks after he had moved to
+  Manchester City. Squad membership here is read from the Premier League's
+  official squad page and the club's own page, and the two are compared.
 
 ## Layout
 
