@@ -1,0 +1,42 @@
+{
+  "join": {
+    "players": 1099,
+    "matched": 761
+  },
+  "models": {
+    "Centre-back": {
+      "group": "Centre-back",
+      "rows": 85,
+      "r2_log_cv": 0.4692,
+      "mae_log_cv": 0.7113,
+      "median_abs_eur": 1709114,
+      "median_abs_pct": 53.2,
+      "baseline_r2": -0.0026,
+      "top_features": {
+        "age": 0.384,
+        "progressive_carries_p1000": 0.13,
+        "serie_a": 0.103,
+        "recoveries_p1000": 0.066,
+        "tackles_won_p1000": 0.058,
+        "clearances_p1000": 0.054
+      }
+    },
+    "Full-back": {
+      "group": "Full-back",
+      "rows": 88,
+      "r2_log_cv": 0.409,
+      "mae_log_cv": 0.7056,
+      "median_abs_eur": 2182914,
+      "median_abs_pct": 58.0,
+      "baseline_r2": -0.0243,
+      "top_features": {
+        "serie_a": 0.384,
+        "age": 0.122,
+        "progressive_carries_p1000": 0.073,
+        "aerials_lost_p1000": 0.056,
+        "final_third_passes_p1000": 0.053,
+        "log_minutes": 0.051
+      }
+    }
+  }
+}

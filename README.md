@@ -189,6 +189,104 @@ Emegha (Strasbourg) match the profile on rate but played 336 and 443 minutes, so
 they come back with `low_minutes = True`. That is the trap the filter is there to
 mark.
 
+## Defender ranking (v2)
+
+The attacking model above cannot rank defenders: it has no defensive features.
+This module does, and it is deliberately built as two models.
+
+**Centre-backs and full-backs are modelled separately.** A centre-back's output
+is aerial work, blocks and clearances in his own box; a full-back's is tackles
+wide, recovery runs and progression up the line. Pooling them averages those into
+noise, so the module trains one model per group.
+
+**Rates are per 1000 opponent touches, not per 90.** A centre-back at a
+possession-heavy club defends far fewer actions than one at a side that sits
+deep, so per-90 punishes him for his team's style. The denominator is the
+opposing team's ball receipts while the player was on the pitch, which is the
+defending he actually had to do.
+
+**Features:** tackles, tackles won, interceptions, blocks, clearances, headed
+clearances, dribbled past, lost aerials, ball recoveries and pressures per 1000
+opponent touches, plus ball-playing (progressive passes, passes into the final
+third, progressive carries per 1000), age, minutes and a league dummy. The league
+dummy is the league-strength adjustment: it lets the model learn that Serie A and
+Premier League values differ for the same output. It is crude, and it is the
+weakest part of the model.
+
+**Filter:** 900+ minutes, same as the attacking model.
+
+### Coverage, and why this is 2015/16
+
+There is no free current defensive event data. In order:
+
+| Source | What happened |
+| --- | --- |
+| FBref 2025-26 defensive tables | Gated. The defense page loads, but only `tackles_won` and `interceptions` carry values for player rows; tackles, blocks, clearances, aerials and dribbled-past all come back empty. Two columns cannot support a defender model |
+| Kaggle / HuggingFace FBref dumps | The public dumps found carry standard and attacking stats only (xG, xAG, progressive passes, carries) with no defensive columns |
+| StatsBomb open data | **Used.** Real event data: tackles, interceptions, blocks, clearances, dribbled past, lost aerials, recoveries, pressures |
+
+StatsBomb's open data has complete Big 5 seasons only for the **Premier League
+2015/16** and **Serie A 2015/16** (380 matches each, 758 match files parsed
+here). Every more recent Big 5 league season in it is a sample: Bundesliga
+2023/24 is 34 matches, Ligue 1 2022/23 is 32, La Liga 2020/21 is 35. That is not
+enough minutes for season-level defender rates, so the module is trained on
+2015/16 and says so.
+
+Event data is (c) StatsBomb, used under their open-data terms. Nothing from it is
+committed here; `src/fetch_statsbomb.py` downloads it.
+
+### Results (this run)
+
+| Model | Rows | R2 on log value (5-fold CV) | MAE log | Median abs error | Median abs % error | Median baseline R2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Centre-back | 85 | **0.469** | 0.711 | EUR 1.71m | 53.2% | -0.003 |
+| Full-back | 88 | **0.409** | 0.706 | EUR 2.18m | 58.0% | -0.024 |
+
+761 of 1,099 defender-seasons matched to a market value from the same period
+(the value used is each player's Transfermarkt value closest to 30 June 2016).
+Predictions on the shortlist are out-of-fold: an in-sample prediction sits on top
+of the actual value and makes everyone look fairly priced.
+
+Shortlist, ranked by predicted-over-actual value among players worth EUR 5m or
+more (below that the gaps are rounding noise):
+
+| Group | Player | Club | Actual | Predicted |
+| --- | --- | --- | --- | --- |
+| Centre-back | Davide Astori | Fiorentina | EUR 8.0m | EUR 23.9m |
+| Centre-back | Francesco Acerbi | Sassuolo | EUR 8.5m | EUR 21.9m |
+| Centre-back | Nenad Tomovic | Fiorentina | EUR 5.0m | EUR 11.6m |
+| Full-back | Joel Ward | Crystal Palace | EUR 5.0m | EUR 10.9m |
+| Full-back | Craig Dawson | West Brom | EUR 6.0m | EUR 9.9m |
+| Full-back | Erik Pieters | Stoke City | EUR 7.0m | EUR 9.2m |
+
+Figures: `outputs/figures/defender_value_scatter.png` and
+`outputs/figures/defender_undervalued.png`. Full list:
+`outputs/defender_shortlist.csv`.
+
+### What it says about Chelsea's centre-back need
+
+Nothing about 2026, and it should not be asked to. The data ends in 2016, so this
+module is a working method, not a current shortlist. What it does say is about the
+kind of centre-back the market misprices: in the seasons it can see, the
+undervalued group was mid-table Serie A centre-backs with heavy clearance and
+block volume at modest market values - Astori at Fiorentina, Acerbi at Sassuolo -
+while Premier League defenders were priced closer to their output. Ranking
+Chelsea's current centre-back need would need the same features from 2025-26
+event data, which is not free.
+
+### Defender limits
+
+- **The data is a decade old.** Treat the ranking as a demonstration of the
+  method on the only complete defensive event data available, not as advice.
+- **No aerial win rate.** This dataset records only the losing side of an aerial
+  duel, so headed clearances stand in as the proxy for aerial defensive work.
+- **Small samples.** 85 and 88 players per model. Cross-validated R2 around 0.4
+  to 0.5 is real signal but the error bars are wide, and the median error is over
+  half the player's value.
+- **League adjustment is a dummy variable.** It captures "Serie A values are
+  lower for the same output" and nothing subtler.
+- **Market value is still a crowd estimate**, as in the attacking model.
+
 ## Honest limits
 
 - **Market value is noisy, and it is not a price.** It is Transfermarkt's crowd
@@ -230,6 +328,9 @@ src/value_model.py          XGBoost, CV metrics, predictions
 src/similarity.py           profile -> closest players
 src/shortlist.py            shortlist CSV + figures
 src/squad_line.py           squad sums from a current squad list
+src/fetch_statsbomb.py      StatsBomb open event data -> data/raw/statsbomb
+src/build_defender_dataset.py  events -> per-player defensive rates
+src/defender_model.py       CB and FB value models, shortlist, figures
 src/common.py               league ids, filters, helpers
 outputs/                    shortlist and figures
 reports/                    model metrics and build report from the last run
