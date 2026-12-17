@@ -58,6 +58,32 @@ So the model's answer is not "buy a midfielder". The value it finds is in
 forwards who score at a similar rate for a fraction of the price - Gift Orban
 (Hellas Verona, EUR 7m actual, EUR 12.5m predicted) is the clearest.
 
+## What the squad is missing
+
+These are press and analyst observations from August to December 2026, not model
+output. Nothing in this section comes from a run of anything in this repo; the
+scout cannot rank defenders at all (see the coverage note under the defender
+module) and it has no injury or contract data.
+
+- **Defence, the clean-sheet problem.** 21 Premier League matches without a clean
+  sheet ([Sky Sports, 7 Oct 2026](https://www.skysports.com/football/news/13596075/chelsea-xabi-alonso-must-solve-long-standing-defensive-issues-and-needs-moises-caicedo-fit-for-key-run-of-games)).
+  No clean sheet in the final eight league games of 2025-26, and 3+ goals
+  conceded in six fixtures. This season 12 goals conceded, the most in the league
+  ([BBC, 18 Sep 2026](https://www.bbc.com/sport/football/articles/cm0qx3yv8z42o)).
+  Colwill's physical-duel question against Brobbey, Calvert-Lewin and Delap.
+- **Striker depth.** Goals dried up once Joao Pedro's knee injury landed
+  ([BBC, 18 Sep 2026](https://www.bbc.com/sport/football/articles/cm0qx3yv8z42o)).
+  Emegha is also injured
+  ([Chelsea Chronicle, 13 Dec 2026](https://www.thechelseachronicle.com/match-coverage/seven-points-from-three-games-show-chelseas-progress-but-familiar-problems-for-alonso-to-solve/)).
+  Welbeck did not make an impact as the replacement. The attack ran on Palmer's
+  and Rogers' individual brilliance rather than structure.
+- **Midfield, especially cover for Caicedo.** Central midfield called the area of
+  greatest uncertainty
+  ([Sports Mole, 2026-27 preview](https://www.sportsmole.co.uk/football/chelsea/title-race/feature/chelsea-2026-27-premier-league-preview-prediction-fixtures-squad-depth-chart_603205.html)).
+  No similar profile behind Caicedo, Lavia's injury record, Henderson turning 37.
+  Caicedo's fitness called critical for the current run
+  ([Sky Sports, 7 Oct 2026](https://www.skysports.com/football/news/13596075/chelsea-xabi-alonso-must-solve-long-standing-defensive-issues-and-needs-moises-caicedo-fit-for-key-run-of-games)).
+
 ## Quick start
 
 ```bash
