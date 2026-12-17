@@ -1,0 +1,193 @@
+# AI Player Scout
+
+A transfer scout for the Big 5 European leagues, built on the 2025-26 season.
+Two things it does:
+
+1. **Similarity search** - describe the player you want (position group, age
+   band, and which per-90 numbers matter) and it returns the closest players in
+   Europe.
+2. **Value model** - an XGBoost model trained on players who played 900+ minutes
+   predicts what a player should be worth from his output, and flags the ones
+   whose actual market value sits well below that.
+
+Everything below is from a real run on real data. No numbers are placeholders.
+
+## What it says about Chelsea
+
+Chelsea's attack is priced at fair value by the model (Joao Pedro EUR 80m
+against EUR 79.3m predicted, Liam Delap EUR 28m against EUR 27.3m). The premium
+sits in midfield: Moises Caicedo EUR 100m against EUR 61.4m predicted, Cole
+Palmer EUR 100m against EUR 71.6m, Pedro Neto EUR 60m against EUR 45.4m. Across
+their eight 900+ minute midfielders and forwards, Chelsea's squad carries EUR
+526m of market value against EUR 432m the model would pay for that output.
+
+So the model's answer is not "buy a midfielder". The value it finds is in
+forwards who score at a similar rate for a fraction of the price - Gift Orban
+(Hellas Verona, EUR 7m actual, EUR 12.5m predicted) is the clearest.
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+python src/fetch_fbref.py --out data/raw        # see "Data" below
+python src/fetch_market_values.py --out data/raw
+python src/build_dataset.py                     # merge, per-90 rates, market values
+python src/value_model.py                       # train, metrics, predictions
+python src/shortlist.py                         # shortlist + figures
+
+python src/similarity.py --position Forward --age 21-25 \
+    --weight goals90=2 --weight shots90=1 --weight goals_per_shot=1 --top 12
+```
+
+## Data: what worked and what did not
+
+| Source | What it gave | Status |
+| --- | --- | --- |
+| FBref, Big 5 league pages, `standard` + `shooting` tables, 2025-26 | 2,773 player-seasons: minutes, games, starts, age, position, goals, assists, shots, shots on target, conversion | **Worked.** Behind Cloudflare, so it was read through a browser session; the script takes `--cookie` or `--html-dir` for pages saved from your own browser |
+| FBref `passing`, `defense`, `possession` tables | Page loads, but every player-level stat cell comes back empty | **Failed.** The cells ship with class `iz` and no value. Not used anywhere in the pipeline |
+| Understat | - | **Failed.** Site returns "We will come back soon"; no player data |
+| FotMob API | - | **Failed.** 401, needs the app's own auth token |
+| Transfermarkt website | - | **Not scraped.** Their terms do not allow it |
+| `dcaribou/transfermarkt-datasets` open dump (CC0), current to 6 July 2026 | Market value, position, date of birth for every player | **Worked.** 2,467 of 2,773 players matched |
+
+### What that costs
+
+There is **no xG and no xA** in this build, and no tackles, interceptions,
+passes or carries. FBref gates those columns and the other sources were down.
+The model is therefore an *attacking output* model: goals, assists, shot volume,
+shot accuracy and conversion, plus age, minutes and league. That is why
+**defenders are out of scope** in v1 - ranking centre-backs on goals and assists
+would be nonsense. Forwards and midfielders are modelled; goalkeepers are not.
+
+### Market value join
+
+FBref and Transfermarkt share no id, so players are matched on normalised name
+plus year of birth, and the club name breaks ties. That last step matters: there
+is a Vitinha at Genoa and a Vitinha at PSG, both born in 2000, and a name-only
+join hands Genoa's player PSG's EUR 140m. 2,467 of 2,773 rows matched (89%); the
+unmatched ones are left without a value rather than given a wrong one.
+
+## The minutes filter
+
+The whole point, and it is a hard filter, not a preference:
+
+- **900+ minutes (ten full matches)** for anything that trains or scores the
+  value model. Below that, a per-90 rate is one good afternoon.
+- **300+ minutes** for the similarity search, because you do want to see
+  promising rotation players - but everything under 900 comes back with
+  `low_minutes = True` so nobody mistakes a 400-minute hot streak for a bargain.
+
+## The model
+
+- **Target:** `log1p(market value in EUR)`.
+- **Features:** goals/90, assists/90, shots/90, shots on target/90, shot accuracy
+  %, goals per shot, goals per shot on target, share of games started, age,
+  log(nineties), position group, league.
+- **Training set:** midfielders and forwards with 900+ minutes and a market
+  value - **856 rows** across the five leagues (Serie A 196, La Liga 184, Premier
+  League 176, Bundesliga 159, Ligue 1 141).
+- **Model:** XGBoost, 500 trees, depth 4, learning rate 0.05.
+- **Validation:** 5-fold cross-validation on the filtered set.
+
+### Results (from this run)
+
+| Metric | Value |
+| --- | --- |
+| R2 on log value (5-fold CV) | **0.580** (fold mean 0.576, sd 0.026) |
+| Median baseline R2 | -0.009 |
+| MAE, log space | 0.607 |
+| Median absolute error | **EUR 4.75m** |
+| Median absolute percentage error | **46.3%** |
+| Rows trained on | 856 |
+
+The baseline row is the honest comparison: predicting the median value for
+everyone scores R2 = -0.009, so the model is explaining real signal, not
+dressing up a mean. It is also nowhere near precise enough to be a price.
+
+Age is the strongest feature by a distance (importance 0.24), then the league
+dummies (Ligue 1 0.12, Serie A 0.09, La Liga 0.08, Bundesliga 0.07), then
+minutes and the per-90 rates. That is expected: market value is mostly a function
+of age and where you play, and performance moves it at the margin.
+
+### The shortlist
+
+`outputs/shortlist_by_position.csv`, top of each group (900+ minutes):
+
+| Group | Player | Club | League | Age | Actual | Predicted |
+| --- | --- | --- | --- | --- | --- | --- |
+| Forward | Gift Orban | Hellas Verona | Serie A | 23 | EUR 7.0m | EUR 12.5m |
+| Forward | Federico Bonazzoli | Cremonese | Serie A | 28 | EUR 2.5m | EUR 4.3m |
+| Forward | Zian Flemming | Burnley | Premier League | 26 | EUR 12.0m | EUR 20.5m |
+| Midfielder | Oliver Jensen | Parma | Serie A | 23 | EUR 0.1m | EUR 0.3m |
+| Midfielder | Lameck Banda | Lecce | Serie A | 24 | EUR 3.5m | EUR 6.8m |
+| Midfielder | Jacob Bruun Larsen | Burnley | Premier League | 26 | EUR 4.0m | EUR 7.4m |
+
+Figures: `outputs/figures/value_scatter.png` (predicted vs actual) and
+`outputs/figures/undervalued.png` (biggest gaps).
+
+### Similarity example
+
+A forward, 21-25, who shoots a lot and converts well:
+
+```bash
+python src/similarity.py --position Forward --age 21-25 \
+    --weight goals90=2 --weight shots90=1 --weight goals_per_shot=1 \
+    --weight assists90=0.5 --top 12
+```
+
+```
+        player            team     league position  age  minutes  distance  low_minutes  goals90  shots90  goals_per_shot  assists90  mv_m
+  Ferran Torres       Barcelona     LaLiga       FW   25     1965      0.33        False     0.73     3.16            0.23       0.09  50.0
+    Bamba Dieng         Lorient     Ligue1       FW   25     1212      0.33        False     0.74     3.34            0.22       0.07  15.0
+Nicolas Jackson   Bayern Munich Bundesliga       FW   24     1007      0.34        False     0.71     3.40            0.21       0.09  40.0
+  Erling Haaland Manchester City        EPL       FW   25     2953      0.37        False     0.82     3.84            0.21       0.24 200.0
+ Igor Matanovic        Freiburg Bundesliga       FW   22     1571      0.55        False     0.63     2.92            0.22       0.11  22.0
+           Raul         Osasuna     LaLiga       FW   24     1041      0.64        False     0.61     3.37            0.18       0.09   NaN
+```
+
+Widen `--top` and the flagged rows appear: Abdoulie Ceesay (St Pauli) and Emanuel
+Emegha (Strasbourg) match the profile on rate but played 336 and 443 minutes, so
+they come back with `low_minutes = True`. That is the trap the filter is there to
+mark.
+
+## Honest limits
+
+- **Market value is noisy, and it is not a price.** It is Transfermarkt's crowd
+  estimate. A 46% median percentage error means the model is a screening tool,
+  not a valuation. Nobody should bid off it.
+- **One season, no history.** A player's value depends on more than one season of
+  output; this model only sees 2025-26.
+- **Attacking output only.** No defensive or possession data was reachable, so
+  defensive contribution is invisible. A defensive midfielder who wins the ball
+  and does nothing else looks worthless here.
+- **Age and league do the heavy lifting.** That is a real property of market
+  values, but it means the model partly learns "young players in big leagues are
+  expensive" rather than "this player is good".
+- **What it cannot tell you:** injuries and availability, contract length,
+  attitude, tactical fit, whether the player wants to move, or whether the club
+  would sell. All of that decides a transfer.
+- **Minutes filter has a cost.** Plenty of good young players sit under 900
+  minutes and are therefore excluded from the model entirely. They are still
+  visible in the similarity search, flagged.
+- **The name join is approximate.** 89% matched; the rest have no value and are
+  dropped from the value model.
+
+## Layout
+
+```
+src/fetch_fbref.py          FBref tables -> data/raw/*.tsv
+src/fetch_market_values.py  Transfermarkt dump -> data/raw/players.csv
+src/build_dataset.py        merge, per-90 rates, market value join
+src/value_model.py          XGBoost, CV metrics, predictions
+src/similarity.py           profile -> closest players
+src/shortlist.py            shortlist CSV + figures
+src/common.py               league ids, filters, helpers
+outputs/                    shortlist and figures
+reports/                    model metrics and build report from the last run
+```
+
+No third-party data is committed. FBref's terms do not allow redistribution, so
+the repo ships the fetch scripts and the README instead; the market-value dump is
+CC0 but is downloaded rather than vendored.

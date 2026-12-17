@@ -1,0 +1,21 @@
+position_group,rank_in_group,player,team,league,position,age,minutes,mv,pred_mv,value_ratio,residual_log,mv_m,pred_mv_m
+Midfielder,1,Oliver Jensen,Parma,SerieA,MF,23.0,1840.0,100000.0,256149.83,2.56,-0.94,0.1,0.3
+Midfielder,2,Lameck Banda,Lecce,SerieA,"MF,FW",24.0,1752.0,3500000.0,6822657.5,1.95,-0.67,3.5,6.8
+Midfielder,3,Jacob Bruun Larsen,Burnley,EPL,"MF,FW",26.0,1030.0,4000000.0,7371896.5,1.84,-0.61,4.0,7.4
+Midfielder,4,Kwasi Sibo,Oviedo,LaLiga,MF,27.0,1681.0,1400000.0,2514800.0,1.8,-0.59,1.4,2.5
+Midfielder,5,Giorgi Tsitaishvili,Metz,Ligue1,"MF,DF",24.0,2449.0,3000000.0,5384611.5,1.79,-0.58,3.0,5.4
+Midfielder,6,Mehdi Léris,Pisa,SerieA,MF,27.0,1900.0,1800000.0,3180218.5,1.77,-0.57,1.8,3.2
+Midfielder,7,Abel Bretones,Osasuna,LaLiga,"MF,DF",24.0,1624.0,3500000.0,5989624.0,1.71,-0.54,3.5,6.0
+Midfielder,8,Alessio Zerbin,Cremonese,SerieA,MF,26.0,1646.0,2000000.0,3366712.2,1.68,-0.52,2.0,3.4
+Midfielder,9,Santiago Hidalgo,Toulouse,Ligue1,"MF,FW",20.0,1306.0,6000000.0,10061391.0,1.68,-0.52,6.0,10.1
+Midfielder,10,Alessandro Deiola,Cagliari,SerieA,"MF,DF",29.0,1430.0,1500000.0,2498218.0,1.67,-0.51,1.5,2.5
+Forward,1,Gift Orban,Hellas Verona,SerieA,FW,23.0,2027.0,7000000.0,12510407.0,1.79,-0.58,7.0,12.5
+Forward,2,Federico Bonazzoli,Cremonese,SerieA,FW,28.0,2510.0,2500000.0,4313596.0,1.73,-0.55,2.5,4.3
+Forward,3,Zian Flemming,Burnley,EPL,FW,26.0,1769.0,12000000.0,20516118.0,1.71,-0.54,12.0,20.5
+Forward,4,Gennaro Borrelli,Cagliari,SerieA,FW,25.0,1275.0,3000000.0,5125322.5,1.71,-0.54,3.0,5.1
+Forward,5,Luis Vázquez,Getafe,LaLiga,FW,24.0,1194.0,2500000.0,3953277.8,1.58,-0.46,2.5,4.0
+Forward,6,Adrián Liso,Getafe,LaLiga,"FW,MF",20.0,1702.0,3000000.0,4730926.0,1.58,-0.46,3.0,4.7
+Forward,7,Oliver Burke,Union Berlin,Bundesliga,"FW,MF",28.0,1664.0,3000000.0,4643999.0,1.55,-0.44,3.0,4.6
+Forward,8,Keinan Davis,Udinese,SerieA,FW,27.0,2065.0,10000000.0,15320239.0,1.53,-0.43,10.0,15.3
+Forward,9,Henrik Meister,Pisa,SerieA,FW,21.0,1515.0,3800000.0,5558648.0,1.46,-0.38,3.8,5.6
+Forward,10,Lukas Nmecha,Leeds United,EPL,FW,26.0,1083.0,10000000.0,14564959.0,1.46,-0.38,10.0,14.6

@@ -1,0 +1,16 @@
+{
+  "rows":2773,
+  "join":{
+    "players":2773,
+    "matched":2467,
+    "by_rule":{
+      "name_and_birth_year":2459,
+      "unmatched":306,
+      "name_birth_year_and_club":6,
+      "name_and_club":2
+    }
+  },
+  "missing_columns":[
+
+  ]
+}

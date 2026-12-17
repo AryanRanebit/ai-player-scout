@@ -1,0 +1,13 @@
+# Third-party data is never committed. FBref's terms do not allow
+# redistribution, and the market values come from a dump of Transfermarkt data.
+# Run the fetch scripts instead; the README explains how.
+data/
+*.tsv
+*.csv
+!outputs/shortlist_by_position.csv
+
+# local
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
