@@ -205,6 +205,11 @@ deep, so per-90 punishes him for his team's style. The denominator is the
 opposing team's ball receipts while the player was on the pitch, which is the
 defending he actually had to do.
 
+**League label:** taken from each match's competition, not guessed from the club
+name. An earlier version of this module guessed and filed Chievo under the
+Premier League, which is exactly the kind of silent error that makes a model look
+fine and be wrong.
+
 **Features:** tackles, tackles won, interceptions, blocks, clearances, headed
 clearances, dribbled past, lost aerials, ball recoveries and pressures per 1000
 opponent touches, plus ball-playing (progressive passes, passes into the final
@@ -239,8 +244,8 @@ committed here; `src/fetch_statsbomb.py` downloads it.
 
 | Model | Rows | R2 on log value (5-fold CV) | MAE log | Median abs error | Median abs % error | Median baseline R2 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Centre-back | 85 | **0.469** | 0.711 | EUR 1.71m | 53.2% | -0.003 |
-| Full-back | 88 | **0.409** | 0.706 | EUR 2.18m | 58.0% | -0.024 |
+| Centre-back | 85 | **0.490** | 0.698 | EUR 1.79m | 55.7% | -0.003 |
+| Full-back | 88 | **0.394** | 0.724 | EUR 2.20m | 51.6% | -0.024 |
 
 761 of 1,099 defender-seasons matched to a market value from the same period
 (the value used is each player's Transfermarkt value closest to 30 June 2016).
@@ -253,11 +258,11 @@ more (below that the gaps are rounding noise):
 | Group | Player | Club | Actual | Predicted |
 | --- | --- | --- | --- | --- |
 | Centre-back | Davide Astori | Fiorentina | EUR 8.0m | EUR 23.9m |
-| Centre-back | Francesco Acerbi | Sassuolo | EUR 8.5m | EUR 21.9m |
+| Centre-back | Francesco Acerbi | Sassuolo | EUR 8.5m | EUR 24.4m |
 | Centre-back | Nenad Tomovic | Fiorentina | EUR 5.0m | EUR 11.6m |
-| Full-back | Joel Ward | Crystal Palace | EUR 5.0m | EUR 10.9m |
-| Full-back | Craig Dawson | West Brom | EUR 6.0m | EUR 9.9m |
-| Full-back | Erik Pieters | Stoke City | EUR 7.0m | EUR 9.2m |
+| Full-back | Joel Ward | Crystal Palace | EUR 5.0m | EUR 9.4m |
+| Full-back | Erik Pieters | Stoke City | EUR 7.0m | EUR 10.1m |
+| Full-back | Craig Dawson | West Brom | EUR 6.0m | EUR 8.4m |
 
 Figures: `outputs/figures/defender_value_scatter.png` and
 `outputs/figures/defender_undervalued.png`. Full list:

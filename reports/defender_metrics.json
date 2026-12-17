@@ -7,35 +7,35 @@
     "Centre-back": {
       "group": "Centre-back",
       "rows": 85,
-      "r2_log_cv": 0.4692,
-      "mae_log_cv": 0.7113,
-      "median_abs_eur": 1709114,
-      "median_abs_pct": 53.2,
+      "r2_log_cv": 0.4901,
+      "mae_log_cv": 0.6978,
+      "median_abs_eur": 1785499,
+      "median_abs_pct": 55.7,
       "baseline_r2": -0.0026,
       "top_features": {
-        "age": 0.384,
-        "progressive_carries_p1000": 0.13,
-        "serie_a": 0.103,
-        "recoveries_p1000": 0.066,
-        "tackles_won_p1000": 0.058,
-        "clearances_p1000": 0.054
+        "age": 0.381,
+        "progressive_carries_p1000": 0.126,
+        "serie_a": 0.113,
+        "tackles_won_p1000": 0.064,
+        "recoveries_p1000": 0.061,
+        "clearances_p1000": 0.042
       }
     },
     "Full-back": {
       "group": "Full-back",
       "rows": 88,
-      "r2_log_cv": 0.409,
-      "mae_log_cv": 0.7056,
-      "median_abs_eur": 2182914,
-      "median_abs_pct": 58.0,
+      "r2_log_cv": 0.3944,
+      "mae_log_cv": 0.7239,
+      "median_abs_eur": 2198545,
+      "median_abs_pct": 51.6,
       "baseline_r2": -0.0243,
       "top_features": {
-        "serie_a": 0.384,
-        "age": 0.122,
-        "progressive_carries_p1000": 0.073,
-        "aerials_lost_p1000": 0.056,
-        "final_third_passes_p1000": 0.053,
-        "log_minutes": 0.051
+        "serie_a": 0.252,
+        "age": 0.176,
+        "aerials_lost_p1000": 0.081,
+        "progressive_passes_p1000": 0.075,
+        "tackles_won_p1000": 0.06,
+        "final_third_passes_p1000": 0.057
       }
     }
   }

@@ -162,14 +162,8 @@ def main() -> int:
     tm = load_values()
     df, join_stats = join_values(raw, tm)
 
-    # League label comes from the team list: the two seasons are disjoint sets.
-    serie_a_teams = {
-        "Atalanta", "Bologna", "Carpi", "Chievo Verona", "Empoli", "Fiorentina",
-        "Frosinone", "Genoa", "Hellas Verona", "Inter", "Juventus", "Lazio",
-        "Milan", "Napoli", "Palermo", "Roma", "Sampdoria", "Sassuolo", "Torino",
-        "Udinese",
-    }
-    df["league"] = np.where(df["team"].isin(serie_a_teams), "Serie A", "Premier League")
+    # The league label comes from each match's competition, set at parse time.
+    df = df[df["league"].isin(["Premier League", "Serie A"])]
     df = per1000(df)
 
     cb = df[df["position"].isin(CB_POSITIONS)]

@@ -78,7 +78,8 @@ def minutes_by_player(events: list[dict]) -> dict[int, tuple[str, float, str]]:
             for pid, v in players.items()}
 
 
-def parse_match(path: str) -> list[dict]:
+def parse_match(args: tuple[str, str]) -> list[dict]:
+    path, league = args
     events = json.loads(Path(path).read_text(encoding="utf-8"))
     players = minutes_by_player(events)
 
@@ -92,6 +93,7 @@ def parse_match(path: str) -> list[dict]:
     for pid, (name, minutes, pos, team) in players.items():
         rows[pid] = {
             "player_id": pid, "player": name, "team": team, "position": pos,
+            "league": league,
             "minutes": minutes, "matches": 1,
             "opp_touches": sum(v for t, v in receipts.items() if t != team) * minutes / 90.0,
             "tackles": 0, "tackles_won": 0, "aerials_won": 0, "aerials_lost": 0,
@@ -142,11 +144,21 @@ def parse_match(path: str) -> list[dict]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--events", required=True, help="folder of StatsBomb event JSON files")
+    ap.add_argument("--matches", help="folder of StatsBomb match lists, used to label each match's league")
     ap.add_argument("--out", default="data/processed/defenders_raw.csv")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
 
     files = sorted(Path(args.events).glob("*.json"))
+    # League label per match, from the competition's match list.
+    league_of: dict[str, str] = {}
+    if args.matches:
+        for comp, season, label in (("2", "27", "Premier League"), ("12", "27", "Serie A")):
+            path = Path(args.matches) / f"{comp}-{season}.json"
+            if path.exists():
+                for m in json.loads(path.read_text(encoding="utf-8")):
+                    league_of[str(m["match_id"])] = label
+    jobs = [(str(f), league_of.get(f.stem, "Unknown")) for f in files]
     if not files:
         print("no event files found", file=sys.stderr)
         return 1
@@ -154,14 +166,14 @@ def main() -> int:
 
     per_match: list[dict] = []
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        for i, rows in enumerate(pool.map(parse_match, [str(f) for f in files], chunksize=8), 1):
+        for i, rows in enumerate(pool.map(parse_match, jobs, chunksize=8), 1):
             per_match.extend(rows)
             if i % 100 == 0:
                 print(f"  {i}/{len(files)}")
 
     df = pd.DataFrame(per_match)
     agg = df.groupby(["player_id", "player"], as_index=False).agg(
-        {c: "sum" for c in df.columns if c not in ("player_id", "player", "team", "position")}
+        {c: "sum" for c in df.columns if c not in ("player_id", "player", "team", "position", "league")}
     )
     # Position and team: the most common starting position across matches.
     pos = (df.groupby(["player_id", "position"]).size().reset_index(name="n")
@@ -172,6 +184,10 @@ def main() -> int:
               .set_index("player_id")["team"])
     agg["position"] = agg["player_id"].map(pos)
     agg["team"] = agg["player_id"].map(team)
+    lg = (df.groupby(["player_id", "league"]).size().reset_index(name="n")
+            .sort_values("n").drop_duplicates("player_id", keep="last")
+            .set_index("player_id")["league"])
+    agg["league"] = agg["player_id"].map(lg)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
