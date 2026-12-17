@@ -14,12 +14,28 @@ Everything below is from a real run on real data. No numbers are placeholders.
 
 ## What it says about Chelsea
 
-Chelsea's attack is priced at fair value by the model (Joao Pedro EUR 80m
-against EUR 79.3m predicted, Liam Delap EUR 28m against EUR 27.3m). The premium
-sits in midfield: Moises Caicedo EUR 100m against EUR 61.4m predicted, Cole
-Palmer EUR 100m against EUR 71.6m, Pedro Neto EUR 60m against EUR 45.4m. Across
-their eight 900+ minute midfielders and forwards, Chelsea's squad carries EUR
-526m of market value against EUR 432m the model would pay for that output.
+Chelsea's attack is priced at fair value by the model: Joao Pedro EUR 80m against
+EUR 79.3m predicted. The premium sits in midfield - Moises Caicedo EUR 100m
+against EUR 61.4m, Cole Palmer EUR 100m against EUR 71.6m, Pedro Neto EUR 60m
+against EUR 45.4m, Enzo Fernandez EUR 90m against EUR 81.3m. Those five are the
+players who were at Chelsea in 2025-26 and are still there now: **EUR 430m of
+market value against EUR 339m the model would pay for that output.**
+
+That number moved. An earlier version of this line summed eight players and came
+out at EUR 526m against EUR 432m, which was wrong: three of those eight have left
+the club since the market values were taken - Liam Delap (Nottingham Forest),
+Alejandro Garnacho (Aston Villa) and Andrey Santos (Manchester United). This is
+why squad membership here is read from a current squad list and never derived
+from the value dump's club column.
+
+**Squad source:** FBref's Chelsea 2026-27 squad page, read 17 December 2026, with
+each player's current club confirmed on his own FBref page. Market values in that
+sum are still the 6 July 2026 values (see the limits below).
+
+Widened to every current squad member the dataset covers - ten players with 900+
+minutes last season, including five signed in the window - the totals are EUR
+599m actual against EUR 496m predicted. Treat that as context, not a valuation:
+the arrivals carry their pre-transfer values from their old clubs.
 
 So the model's answer is not "buy a midfielder". The value it finds is in
 forwards who score at a similar rate for a fraction of the price - Gift Orban
@@ -39,6 +55,10 @@ python src/shortlist.py                         # shortlist + figures
 
 python src/similarity.py --position Forward --age 21-25 \
     --weight goals90=2 --weight shots90=1 --weight goals_per_shot=1 --top 12
+
+# squad sums, from a squad list you read today rather than the dump's club column
+python src/squad_line.py --team Chelsea --squad-file chelsea-2026-27.txt \
+    --source "FBref Chelsea 2026-27 squad page, read 17 Dec 2026"
 ```
 
 ## Data: what worked and what did not
@@ -173,6 +193,11 @@ mark.
   visible in the similarity search, flagged.
 - **The name join is approximate.** 89% matched; the rest have no value and are
   dropped from the value model.
+- **Market values are as of 6 July 2026.** The Transfermarkt dump was last
+  updated then, so nothing from the summer 2026 window is in it: a player's value
+  and his club are both pre-window. Squad-level sums must be built from a current
+  squad list, not from the dump's club column, or they will include players who
+  have since left.
 
 ## Layout
 
@@ -183,6 +208,7 @@ src/build_dataset.py        merge, per-90 rates, market value join
 src/value_model.py          XGBoost, CV metrics, predictions
 src/similarity.py           profile -> closest players
 src/shortlist.py            shortlist CSV + figures
+src/squad_line.py           squad sums from a current squad list
 src/common.py               league ids, filters, helpers
 outputs/                    shortlist and figures
 reports/                    model metrics and build report from the last run
